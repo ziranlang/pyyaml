@@ -1,6 +1,6 @@
 /* Data-only YAML reader. No object constructors, directives or tag resolution.
    Block indentation is tracked separately from inline flow collection nesting. */
-#include "py_common.h"
+#include "../python/py_common.h"
 #include <ctype.h>
 #include <zx.h>
 

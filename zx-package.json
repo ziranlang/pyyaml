@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "name": "ziran/pyyaml",
+  "license": "BSD-3-Clause",
+  "description": "PyYAML-compatible document loading.",
+  "dependencies": {
+    "ziran/python": "fdb2dcc7080e6e6177c0bc1f550f3ac6fb334f2d"
+  },
+  "entries": {
+    "yaml": {
+      "source": "yaml.c",
+      "kind": "library"
+    }
+  },
+  "assets": [
+    "LICENSE"
+  ]
+}
