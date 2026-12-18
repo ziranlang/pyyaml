@@ -286,6 +286,5 @@ static Value safe_load(Value context, Value args) {
 }
 
 static void zx_module_init(void) {
-  zxv_export("safe_load", zxv_bind(safe_load, zx_undefined()),
-             "(stream: string) => any");
+  zxv_export("safe_load", zxv_bind(safe_load, zx_undefined()));
 }
