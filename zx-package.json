@@ -4,7 +4,7 @@
   "license": "BSD-3-Clause",
   "description": "PyYAML-compatible document loading.",
   "dependencies": {
-    "ziran/python": "2240a5517e5dd0eedf371e189970af29595741a3"
+    "ziran/python": "094bde59fee46db0af792b1856c45a2b2bf68611"
   },
   "entries": {
     "yaml": {
