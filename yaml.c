@@ -168,7 +168,7 @@ static int sequence(char *s) {
   return *s == '-' && (!s[1] || isspace(s[1]));
 }
 
-static Value block(Document *doc, int depth) {
+static Value block(Document *doc, int depth, int indentless) {
   if (depth > 100) {
     py_throw("ValueError", "YAML nesting too deep");
   }
@@ -177,7 +177,9 @@ static Value block(Document *doc, int depth) {
   Value result = list ? zx_array() : zx_object();
   while (doc->current < doc->count) {
     Line *line = &doc->lines[doc->current];
-    if (line->indent < indent) {
+    /* An indentless sequence ends at the next sibling mapping key. */
+    if (line->indent < indent ||
+        (indentless && line->indent == indent && !sequence(line->line))) {
       break;
     }
     if (line->indent != indent || sequence(line->line) != list) {
@@ -191,7 +193,7 @@ static Value block(Document *doc, int depth) {
       if (sequence(s) || delimiter(s, ':', 0)) {
         line->indent += (int)(s - line->line);
         line->line = s;
-        zxv_set(result, key, block(doc, depth + 1));
+        zxv_set(result, key, block(doc, depth + 1, 0));
         continue;
       }
     } else {
@@ -208,11 +210,15 @@ static Value block(Document *doc, int depth) {
       s = skip(colon + 1);
     }
     doc->current++;
-    if (!*s && doc->current < doc->count && doc->lines[doc->current].indent > indent) {
-      zxv_set(result, key, block(doc, depth + 1));
-    } else {
-      zxv_set(result, key, inline_value(s, depth + 1));
+    if (!*s && doc->current < doc->count) {
+      Line *next = &doc->lines[doc->current];
+      int aligned = !list && next->indent == indent && sequence(next->line);
+      if (next->indent > indent || aligned) {
+        zxv_set(result, key, block(doc, depth + 1, aligned));
+        continue;
+      }
     }
+    zxv_set(result, key, inline_value(s, depth + 1));
   }
   return result;
 }
@@ -276,7 +282,7 @@ static Value safe_load(Value context, Value args) {
     }
     line = next;
   }
-  Value result = doc.count ? block(&doc, 0) : zx_null();
+  Value result = doc.count ? block(&doc, 0, 0) : zx_null();
   free(doc.lines);
   free(text);
   if (doc.current != doc.count) {
